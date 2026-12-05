@@ -1,6 +1,18 @@
 public final class com/dayanruben/datastore/encrypted/kmp/AndroidKeystoreCipherKt {
+	public static final fun createAndroidKeystoreCipher (Ljava/lang/String;Lcom/dayanruben/datastore/encrypted/kmp/AndroidKeystoreKeyOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun createAndroidKeystoreCipher (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun openAndroidKeystoreCipher (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/dayanruben/datastore/encrypted/kmp/AndroidKeystoreKeyOptions {
+	public fun <init> ()V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequireStrongBox ()Z
+	public final fun getRequireUnlockedDevice ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/dayanruben/datastore/encrypted/kmp/AuthenticationException : com/dayanruben/datastore/encrypted/kmp/EncryptionException {

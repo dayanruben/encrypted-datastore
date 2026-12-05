@@ -21,7 +21,7 @@ Add it to your shared source set:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.dayanruben:encrypted-datastore-kmp:1.3.0-0.11")
+    implementation("com.dayanruben:encrypted-datastore-kmp:1.3.0-0.12")
 }
 ```
 
@@ -47,6 +47,23 @@ The default serialized limit is 1 MiB; `maxPlaintextBytes` accepts `1..16_777_21
 
 See [KMP usage and security](docs/kmp-security.md), [validation and benchmark evidence](docs/kmp-validation.md), and the [implementation plan](docs/superpowers/plans/2026-10-30-kotlin-multiplatform.md). Apple binary consumers should apply the [provider's Swift linker configuration](https://whyoleg.github.io/cryptography-kotlin/getting-started/troubleshooting/xcode-compatibility/) when Xcode uses a nonstandard path.
 
+## Post-quantum security (CNSA 2.0)
+
+KMP stores use AES-256-GCM. For the Tink modules, register the streaming primitive and create a new keyset with AES-256-GCM and HKDF-SHA-512.
+
+```kotlin
+import com.dayanruben.datastore.encrypted.cnsa2StreamingAeadParameters
+import com.dayanruben.datastore.encrypted.quantumResistantStreamingAead
+import com.google.crypto.tink.KeysetHandle
+import com.google.crypto.tink.streamingaead.StreamingAeadConfig
+
+StreamingAeadConfig.register()
+val keyset = KeysetHandle.generateNew(cnsa2StreamingAeadParameters())
+val streamingAead = keyset.quantumResistantStreamingAead()
+```
+
+Persist and reopen the same keyset to read existing files. For SHA-256 streaming keysets, follow the rotation guide or use the explicit compatibility policy while migrating. [Post-quantum security and key rotation](docs/post-quantum.md)
+
 ## Installation
 
 The following coordinates are the released Android/JVM compatibility APIs.
@@ -60,9 +77,9 @@ repositories {
 }
 
 dependencies {
-    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.11")
+    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.12")
     // Or, if you want to use Preferences DataStore:
-    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.11")
+    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.12")
 }
 ```
 
@@ -163,11 +180,11 @@ val Context.dataStore by encryptedDataStore(
 
 ### Migrating from `encrypted-datastore` to `security-crypto-datastore`
 
-Change the dependency in build script:
+Add the new dependency and keep `encrypted-datastore` while the application uses it for fallback decryption.
 
 ```diff
  dependencies {
--    implementation("com.dayanruben:encrypted-datastore:...")
+     implementation("com.dayanruben:encrypted-datastore:...")
 +    implementation("com.dayanruben:security-crypto-datastore:...")
  }
 ```
@@ -175,14 +192,16 @@ Change the dependency in build script:
 New library uses `StreamingAead` instead of `Aead` under the hood, so to not lose the previously encrypted data you should specify `fallbackAead`:
 
 ```kotlin
-// This AEAD was used to encrypt DataStore previously, we will use it as fallback
+import com.dayanruben.datastore.encrypted.quantumResistantAead
+
+// Reopen the original AEAD keyset for fallback decryption.
 val aead = AndroidKeysetManager.Builder()
     .withSharedPref(context, "master_keyset", "master_key_preference")
     .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
     .withMasterKeyUri("android-keystore://master_key")
     .build()
     .keysetHandle
-    .getPrimitive(Aead::class.java)
+    .quantumResistantAead()
 ```
 
 The old code to create DataStore was looking like this:

@@ -6,7 +6,7 @@ compile-sdk = "37"
 min-sdk = "24"
 jvm-toolchain = "21"
 
-encrypted-datastore = "0.11"
+encrypted-datastore = "0.12"
 kotlin = "2.5.0"
 tink = "1.24.0"
 androidx-datastore = "1.3.0"

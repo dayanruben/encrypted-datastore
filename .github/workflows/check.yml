@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: No public-key cryptography in library sources
+        run: python3 scripts/check_no_classical_public_key.py
+
+      - name: CBOM is valid
+        run: python3 scripts/check_cbom.py
+
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
         with:
@@ -45,6 +51,12 @@ jobs:
           java-version: '21'
           distribution: 'zulu'
       - uses: gradle/actions/setup-gradle@v6.4.1
+      - name: Install OpenSSL 3.5+
+        run: |
+          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+          echo "OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+      - name: Release signing self-test
+        run: bash scripts/test_release_signing.sh
       - name: Prepare full iOS simulator
         run: python3 scripts/ios_simulator.py create
       - name: Native tests, API and artifacts

@@ -7,6 +7,31 @@ public final class com/dayanruben/datastore/encrypted/EncryptingSerializerKt {
 	public static synthetic fun encrypted$default (Landroidx/datastore/core/Serializer;Lcom/google/crypto/tink/StreamingAead;[BILjava/lang/Object;)Lcom/dayanruben/datastore/encrypted/EncryptingSerializer;
 }
 
+public final class com/dayanruben/datastore/encrypted/KeysetPolicy : java/lang/Enum {
+	public static final field CNSA_2_0 Lcom/dayanruben/datastore/encrypted/KeysetPolicy;
+	public static final field SYMMETRIC_256 Lcom/dayanruben/datastore/encrypted/KeysetPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dayanruben/datastore/encrypted/KeysetPolicy;
+	public static fun values ()[Lcom/dayanruben/datastore/encrypted/KeysetPolicy;
+}
+
+public final class com/dayanruben/datastore/encrypted/QuantumResistantKeysetsKt {
+	public static final fun cnsa2AeadParameters ()Lcom/google/crypto/tink/aead/AesGcmParameters;
+	public static final fun cnsa2StreamingAeadParameters ()Lcom/google/crypto/tink/streamingaead/AesGcmHkdfStreamingParameters;
+	public static final fun cnsa2StreamingAeadParameters (I)Lcom/google/crypto/tink/streamingaead/AesGcmHkdfStreamingParameters;
+	public static synthetic fun cnsa2StreamingAeadParameters$default (IILjava/lang/Object;)Lcom/google/crypto/tink/streamingaead/AesGcmHkdfStreamingParameters;
+	public static final fun quantumResistantAead (Lcom/google/crypto/tink/KeysetHandle;)Lcom/google/crypto/tink/Aead;
+	public static final fun quantumResistantAead (Lcom/google/crypto/tink/KeysetHandle;Lcom/dayanruben/datastore/encrypted/KeysetPolicy;)Lcom/google/crypto/tink/Aead;
+	public static synthetic fun quantumResistantAead$default (Lcom/google/crypto/tink/KeysetHandle;Lcom/dayanruben/datastore/encrypted/KeysetPolicy;ILjava/lang/Object;)Lcom/google/crypto/tink/Aead;
+	public static final fun quantumResistantStreamingAead (Lcom/google/crypto/tink/KeysetHandle;)Lcom/google/crypto/tink/StreamingAead;
+	public static final fun quantumResistantStreamingAead (Lcom/google/crypto/tink/KeysetHandle;Lcom/dayanruben/datastore/encrypted/KeysetPolicy;)Lcom/google/crypto/tink/StreamingAead;
+	public static synthetic fun quantumResistantStreamingAead$default (Lcom/google/crypto/tink/KeysetHandle;Lcom/dayanruben/datastore/encrypted/KeysetPolicy;ILjava/lang/Object;)Lcom/google/crypto/tink/StreamingAead;
+}
+
+public final class com/dayanruben/datastore/encrypted/WeakKeysetException : java/security/GeneralSecurityException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
 public final class com/dayanruben/datastore/encrypted/migration/StreamingAeadWithFallbackKt {
 	public static final fun withDecryptionFallback (Lcom/google/crypto/tink/StreamingAead;Lcom/google/crypto/tink/Aead;)Lcom/google/crypto/tink/StreamingAead;
 }

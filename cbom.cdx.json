@@ -1,0 +1,107 @@
+{
+  "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "group": "com.dayanruben",
+      "name": "encrypted-datastore-bom",
+      "version": "1.3.0-0.12"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM (encrypted-datastore-kmp)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "nistQuantumSecurityLevel": 5,
+          "mode": "gcm",
+          "parameterSetIdentifier": "256"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM / AES-256-GCM-HKDF-SHA512 (Tink, CNSA 2.0 policy)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "nistQuantumSecurityLevel": 5,
+          "mode": "gcm",
+          "parameterSetIdentifier": "256"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "AES-256-GCM-HKDF-SHA256 (androidx.security-crypto)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "nistQuantumSecurityLevel": 5,
+          "mode": "gcm",
+          "parameterSetIdentifier": "256"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Android Keystore AES-256 key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "key",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "Apple Keychain AES-256 key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "key",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "ML-DSA-87 release signature",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 5,
+          "parameterSetIdentifier": "87"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "OpenPGP RSA-4096 release signature",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "4096"
+        }
+      },
+      "properties": [
+        {
+          "name": "note",
+          "value": "classical. Required by Maven Central. The release includes a companion ML-DSA-87 signature."
+        }
+      ]
+    }
+  ]
+}
