@@ -1,6 +1,6 @@
 [versions]
 
-gradle = "9.8.2"
+gradle = "9.9.3"
 target-sdk = "36"
 compile-sdk = "37"
 min-sdk = "24"
