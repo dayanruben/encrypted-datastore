@@ -23,6 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: No public-key cryptography in library sources
+        run: python3 scripts/check_no_classical_public_key.py
+
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
         with:
