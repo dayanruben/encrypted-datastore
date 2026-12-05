@@ -37,11 +37,17 @@ fi
 "$openssl_cmd" pkey -pubin -in "$pubkey" -text -noout > "$tmp/public-info"
 IFS= read -r public_info < "$tmp/public-info"
 [[ $public_info == ML-DSA-87* ]] || fail "expected an ML-DSA-87 public key"
-"$openssl_cmd" pkey -in "$tmp/private.pem" -passin pass: -pubout -outform DER -out "$tmp/derived.der"
-"$openssl_cmd" pkey -pubin -in "$pubkey" -outform DER -out "$tmp/expected.der"
-cmp -s "$tmp/derived.der" "$tmp/expected.der" || fail "private and public keys do not match"
+sign_and_verify() {
+    local message=$1 signature=$2
+    "$openssl_cmd" pkeyutl -sign -inkey "$tmp/private.pem" -passin pass: -rawin \
+        -in "$message" -out "$signature"
+    "$openssl_cmd" pkeyutl -verify -pubin -inkey "$pubkey" -rawin \
+        -in "$message" -sigfile "$signature"
+}
 
 if "$check_only"; then
+    printf 'Encrypted DataStore release signing preflight\n' > "$tmp/probe"
+    sign_and_verify "$tmp/probe" "$tmp/probe.sig"
     exit 0
 fi
 
@@ -73,10 +79,7 @@ for name in files:
     print(f"{digest.hexdigest()}  {name}")
 PY
 
-"$openssl_cmd" pkeyutl -sign -inkey "$tmp/private.pem" -rawin \
-    -in "$tmp/SHA512SUMS" -out "$tmp/SHA512SUMS.mldsa87.sig"
-"$openssl_cmd" pkeyutl -verify -pubin -inkey "$pubkey" -rawin \
-    -in "$tmp/SHA512SUMS" -sigfile "$tmp/SHA512SUMS.mldsa87.sig"
+sign_and_verify "$tmp/SHA512SUMS" "$tmp/SHA512SUMS.mldsa87.sig"
 
 mkdir -p -- "$3"
 cp -- "$tmp/SHA512SUMS" "$tmp/SHA512SUMS.mldsa87.sig" "$3/"

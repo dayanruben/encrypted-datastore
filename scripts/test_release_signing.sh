@@ -56,6 +56,13 @@ if RELEASE_MLDSA87_PRIVATE_KEY=$(<"$tmp/weaker") RELEASE_MLDSA87_PUBLIC_KEY="$tm
     exit 1
 fi
 
+# Preflight and actual signing must use the same noninteractive key-loading options.
+"$openssl_cmd" pkcs8 -topk8 -in "$tmp/key" -passout pass: -out "$tmp/encrypted.pem"
+RELEASE_MLDSA87_PRIVATE_KEY=$(<"$tmp/encrypted.pem") bash "$root/scripts/sign_release.sh" --check-key </dev/null
+RELEASE_MLDSA87_PRIVATE_KEY=$(<"$tmp/encrypted.pem") \
+    bash "$root/scripts/sign_release.sh" "$tmp/repo" "$version" "$tmp/encrypted-signed" </dev/null
+test -s "$tmp/encrypted-signed/SHA512SUMS.mldsa87.sig"
+
 # The retry path uses local coordinates and downloads every listed published payload.
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$root/scripts" python3 - "$tmp" <<'PYTHON'
 import sys
