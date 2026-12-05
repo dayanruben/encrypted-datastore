@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   version:
-    if: github.repository == 'dayanruben/encrypted-datastore'
+    if: github.repository == 'dayanruben/encrypted-datastore' && github.ref == 'refs/heads/main'
     name: Detect unreleased version
     runs-on: ubuntu-latest
     outputs:
@@ -64,6 +64,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Require ML-DSA-87 release key
+        env:
+          RELEASE_MLDSA87_PRIVATE_KEY: ${{ secrets.RELEASE_MLDSA87_PRIVATE_KEY }}
+        run: |
+          if [ -z "$RELEASE_MLDSA87_PRIVATE_KEY" ]; then
+            echo "::error::RELEASE_MLDSA87_PRIVATE_KEY is not set"
+            exit 1
+          fi
+
+      - name: Install OpenSSL 3.5+
+        run: |
+          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+          echo "OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+
+      - name: Validate ML-DSA-87 release key pair
+        env:
+          RELEASE_MLDSA87_PRIVATE_KEY: ${{ secrets.RELEASE_MLDSA87_PRIVATE_KEY }}
+        run: bash scripts/sign_release.sh --check-key
+
       - name: Extract release notes from CHANGELOG.md
         run: |
           python3 - <<'PY'
@@ -102,11 +121,25 @@ jobs:
       # before creating the release: Maven Central rejects republishing a version.
       - name: Upload Artifacts
         run: |
-          pom="https://repo1.maven.org/maven2/com/dayanruben/encrypted-datastore-bom/$VERSION/encrypted-datastore-bom-$VERSION.pom"
-          if curl -sfIL "$pom" >/dev/null; then
-            echo "::notice::$VERSION is already on Maven Central; skipping upload."
-          else
+          pom="https://repo.maven.apache.org/maven2/com/dayanruben/encrypted-datastore-bom/$VERSION/encrypted-datastore-bom-$VERSION.pom"
+          http_status=$(curl --silent --show-error --head --max-time 30 --output /dev/null --write-out '%{http_code}' "$pom")
+          if [ "$http_status" = 200 ]; then
+            echo "::notice::$VERSION is already on Maven Central; retrieving the published bytes."
+            ./gradlew publishToMavenLocal -Dmaven.repo.local="$RUNNER_TEMP/m2" --no-configuration-cache
+            python3 scripts/fetch_maven_release.py "$RUNNER_TEMP/m2" "$VERSION" "$RUNNER_TEMP/published"
+          elif [ "$http_status" = 404 ]; then
             ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+            # Vanniktech writes the exact archive sent to Central here.
+            shopt -s nullglob
+            bundles=(build/publish/com.dayanruben-"$VERSION"-*.zip)
+            if [ "${#bundles[@]}" -ne 1 ]; then
+              echo "::error::Expected exactly one Maven Central deployment bundle"
+              exit 1
+            fi
+            unzip -q "${bundles[0]}" -d "$RUNNER_TEMP/published"
+          else
+            echo "::error::Unexpected Maven Central status $http_status"
+            exit 1
           fi
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -114,6 +147,11 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+
+      - name: Sign release with ML-DSA-87
+        env:
+          RELEASE_MLDSA87_PRIVATE_KEY: ${{ secrets.RELEASE_MLDSA87_PRIVATE_KEY }}
+        run: bash scripts/sign_release.sh "$RUNNER_TEMP/published" "$VERSION" "$RUNNER_TEMP/release"
 
       - name: Create GitHub release
         env:
@@ -125,6 +163,9 @@ jobs:
           --notes-file "$RUNNER_TEMP/release-notes.md"
           --generate-notes
           --latest
+          "$RUNNER_TEMP/release/SHA512SUMS"
+          "$RUNNER_TEMP/release/SHA512SUMS.mldsa87.sig"
+          cbom.cdx.json docs/release-signing/ml-dsa-87.pub.pem
 
       - name: Remove only the test simulator
         if: always()
