@@ -64,10 +64,10 @@ internal class EncryptingSerializerTest {
         val second = ByteArrayOutputStream().also { serializer.writeTo(plaintext, it) }.toByteArray()
         assertContentEquals(plaintext, streamingAead.newDecryptingStream(second.inputStream(), originalData).use { it.readBytes() })
     }
+}
 
-    private object AlwaysOpenStreamSerializer : Serializer<ByteArray> {
-        override val defaultValue: ByteArray = byteArrayOf()
-        override suspend fun readFrom(input: InputStream): ByteArray = input.readBytes()
-        override suspend fun writeTo(t: ByteArray, output: OutputStream) = output.write(t)
-    }
+internal object AlwaysOpenStreamSerializer : Serializer<ByteArray> {
+    override val defaultValue: ByteArray = byteArrayOf()
+    override suspend fun readFrom(input: InputStream): ByteArray = input.readBytes()
+    override suspend fun writeTo(t: ByteArray, output: OutputStream) = output.write(t)
 }
