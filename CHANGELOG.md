@@ -1,4 +1,4 @@
-## [Unreleased]
+## [1.3.0-0.11] – 2026.12.05
 
 ### Multiplatform
 
@@ -13,7 +13,17 @@
 - Decrypt legacy AEAD streams correctly when `InputStream.available()` reports zero before EOF.
 - Snapshot streaming associated data so caller mutation cannot change an existing serializer's authentication context.
 
-The new artifact is unreleased; the existing published `1.3.0-0.10` coordinates have not changed.
+### Dependencies
+
+- Kotlin 2.5.0 and Gradle 9.9.3.
+- Okio fake filesystem 3.18.2 for tests and kotlinx.serialization 1.13.0 for the sample.
+- `actions/setup-java` 6.3.0 and `gradle/actions/setup-gradle` 6.4.1.
+
+### Build and publication
+
+- Publish `com.dayanruben:encrypted-datastore-kmp` for the first time and include it in the BOM. Existing coordinates, APIs, and ciphertext formats are unchanged.
+- Replace Renovate with Dependabot for Gradle, GitHub Actions, and the dev container.
+- Retry Gradle distribution downloads and cancel superseded pull request CI runs.
 
 ## [1.3.0-0.10] – 2026.10.26
 

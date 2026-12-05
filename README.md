@@ -13,15 +13,15 @@ Authenticated settings storage for Kotlin Multiplatform, with compatibility APIs
 
 ---
 
-## Kotlin Multiplatform (unreleased)
+## Kotlin Multiplatform
 
 The new `encrypted-datastore-kmp` module supports Android, JVM, iOS ARM64, iOS ARM64 simulator, and macOS ARM64. It uses native AES-256-GCM providers, a versioned authenticated record, public AndroidX Okio APIs, and explicit platform key creation/opening. Existing modules and ciphertext formats remain compatible.
 
-This module has **not been published**. While developing from this repository, use:
+Add it to your shared source set:
 
 ```kotlin
 commonMain.dependencies {
-    implementation(project(":encrypted-datastore-kmp"))
+    implementation("com.dayanruben:encrypted-datastore-kmp:1.3.0-0.11")
 }
 ```
 
@@ -60,9 +60,9 @@ repositories {
 }
 
 dependencies {
-    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.10")
+    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.11")
     // Or, if you want to use Preferences DataStore:
-    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.10")
+    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.11")
 }
 ```
 
