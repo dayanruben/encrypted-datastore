@@ -19,7 +19,7 @@ mavenPublishPlugin = "0.37.0"
 android-gradlePlugin = "9.4.1"
 binary-validator = "0.18.2"
 cryptography = "0.6.0"
-okio = "3.17.0"
+okio = "3.18.2"
 coroutines = "1.11.0"
 
 # Sample
