@@ -21,7 +21,7 @@ Add it to your shared source set:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("com.dayanruben:encrypted-datastore-kmp:1.3.0-0.11")
+    implementation("com.dayanruben:encrypted-datastore-kmp:1.3.0-0.12")
 }
 ```
 
@@ -77,9 +77,9 @@ repositories {
 }
 
 dependencies {
-    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.11")
+    implementation("com.dayanruben:security-crypto-datastore:1.3.0-0.12")
     // Or, if you want to use Preferences DataStore:
-    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.11")
+    implementation("com.dayanruben:security-crypto-datastore-preferences:1.3.0-0.12")
 }
 ```
 

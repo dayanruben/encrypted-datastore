@@ -1,3 +1,17 @@
+## [1.3.0-0.12] – 2026.12.05
+
+### Security
+
+- Default the new Tink keyset helpers to `KeysetPolicy.CNSA_2_0`, using AES-256 and HKDF-SHA-512 for new streaming keys.
+- Add opt-in StrongBox and unlocked-device protections for Android Keystore provisioning.
+- Flag public-key cryptography in library sources in CI and publish a CycloneDX cryptographic inventory.
+- Sign the release's SHA-512 artifact manifest with ML-DSA-87 alongside the OpenPGP signatures on Maven Central.
+- Preserve the existing ciphertext formats and public API signatures.
+
+### Migration
+
+- When using the new Tink helpers with an `AES256_GCM_HKDF_4KB` keyset, rotate to a new primary from `cnsa2StreamingAeadParameters()` or opt in to `KeysetPolicy.SYMMETRIC_256`. Keep the old key enabled until existing ciphertext has been rewritten and verified.
+
 ## [1.3.0-0.11] – 2026.12.05
 
 ### Multiplatform
