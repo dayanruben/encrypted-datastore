@@ -1,9 +1,14 @@
 name: Publish
 
+# Every push to main checks the library version from gradle/libs.versions.toml
+# (androidx-datastore + "-" + encrypted-datastore). When no tag exists for it yet,
+# the version is published to Maven Central and a GitHub release is created with
+# notes from its CHANGELOG.md section plus GitHub's generated pull request list.
+# Pushes that do not bump the version (e.g. Dependabot merges) only run the cheap check.
 on:
-    release:
-        types: [published]
-    workflow_dispatch:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,14 +18,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  version:
     if: github.repository == 'dayanruben/encrypted-datastore'
-    name: Publish to Maven Central
+    name: Detect unreleased version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.detect.outputs.version }}
+      release: ${{ steps.detect.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Compare catalog version with existing tags
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+
+          versions = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]
+          print(versions["androidx-datastore"] + "-" + versions["encrypted-datastore"])
+          PY
+          )
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$version" --silent 2>/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$version is already tagged; nothing to publish."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Releasing $version."
+          fi
+
+  publish:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    name: Publish ${{ needs.version.outputs.version }}
     # Apple KLIB variants must be produced on an Apple Silicon release host.
     runs-on: macos-26
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
 
     steps:
       - uses: actions/checkout@v7.0.1
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          changelog = Path("CHANGELOG.md").read_text()
+          match = re.search(
+              rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## |\Z)",
+              changelog,
+              re.MULTILINE | re.DOTALL,
+          )
+          if not match or not match.group(1).strip():
+              raise SystemExit(f"CHANGELOG.md has no '## [{version}]' section; add one before releasing.")
+          Path(os.environ["RUNNER_TEMP"], "release-notes.md").write_text(match.group(1).strip() + "\n")
+          PY
 
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
@@ -31,37 +92,39 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6.4.1
 
-      - name: Verify release version
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: |
-          python3 - <<'PY'
-          import os
-          import tomllib
-          from pathlib import Path
-
-          versions = tomllib.loads(Path("gradle/libs.versions.toml").read_text())["versions"]
-          expected = versions["androidx-datastore"] + "-" + versions["encrypted-datastore"]
-          tag = os.environ.get("RELEASE_TAG")
-          if tag and tag != expected:
-              raise SystemExit(f"Release tag {tag} does not match library version {expected}")
-          print(f"Publishing {expected}")
-          PY
-
       - name: Prepare full iOS simulator
         run: python3 scripts/ios_simulator.py create
 
       - name: Check
         run: ./gradlew check :sample:assembleDebug -PiosSimulatorDevice="$(python3 scripts/ios_simulator.py id)"
 
+      # Skip the upload when a previous run already published this version but failed
+      # before creating the release: Maven Central rejects republishing a version.
       - name: Upload Artifacts
-        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+        run: |
+          pom="https://repo1.maven.org/maven2/com/dayanruben/encrypted-datastore-bom/$VERSION/encrypted-datastore-bom-$VERSION.pom"
+          if curl -sfIL "$pom" >/dev/null; then
+            echo "::notice::$VERSION is already on Maven Central; skipping upload."
+          else
+            ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+          fi
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$VERSION"
+          --target "$GITHUB_SHA"
+          --title "$VERSION"
+          --notes-file "$RUNNER_TEMP/release-notes.md"
+          --generate-notes
+          --latest
 
       - name: Remove only the test simulator
         if: always()
