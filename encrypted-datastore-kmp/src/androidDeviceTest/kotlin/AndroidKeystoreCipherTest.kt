@@ -1,7 +1,9 @@
 package com.dayanruben.datastore.encrypted.kmp
 
+import android.content.pm.PackageManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -14,7 +16,9 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class AndroidKeystoreCipherTest {
     private fun keyStore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -79,5 +83,38 @@ class AndroidKeystoreCipherTest {
             generator.generateKey()
             assertFailsWith<KeyStorageException> { openAndroidKeystoreCipher(alias) }
         } finally { keyStore().deleteEntry(alias) }
+    }
+    @Test
+    fun unlockedDeviceKeyRoundTripsAndReopens() = runTest {
+        val alias = "encrypted-datastore-test-${UUID.randomUUID()}"
+        try {
+            val cipher = createAndroidKeystoreCipher(alias, AndroidKeystoreKeyOptions(requireUnlockedDevice = true))
+            val associatedData = "ad".encodeToByteArray()
+            val plaintext = "v".encodeToByteArray()
+            val ciphertext = cipher.encrypt(plaintext, associatedData)
+            assertContentEquals(plaintext, openAndroidKeystoreCipher(alias).decrypt(ciphertext, associatedData))
+        } finally { keyStore().deleteEntry(alias) }
+    }
+
+    @Test
+    fun strongBoxRequestFailsWithoutLeavingKey() = runTest {
+        val alias = "encrypted-datastore-test-${UUID.randomUUID()}"
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        try {
+            val options = AndroidKeystoreKeyOptions(requireStrongBox = true)
+            if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)) {
+                createAndroidKeystoreCipher(alias, options)
+                assertTrue(keyStore().containsAlias(alias))
+            } else {
+                assertFailsWith<KeyStorageException> { createAndroidKeystoreCipher(alias, options) }
+                assertFalse(keyStore().containsAlias(alias))
+                assertNotNull(createAndroidKeystoreCipher(alias))
+            }
+        } finally { keyStore().deleteEntry(alias) }
+    }
+
+    @Test
+    fun defaultOptionsEqualExplicitDefaults() {
+        assertEquals(AndroidKeystoreKeyOptions(), AndroidKeystoreKeyOptions(requireStrongBox = false, requireUnlockedDevice = false))
     }
 }
