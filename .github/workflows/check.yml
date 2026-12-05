@@ -26,6 +26,9 @@ jobs:
       - name: No public-key cryptography in library sources
         run: python3 scripts/check_no_classical_public_key.py
 
+      - name: CBOM is valid
+        run: python3 scripts/check_cbom.py
+
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
         with:
