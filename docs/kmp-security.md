@@ -1,6 +1,6 @@
 # Kotlin Multiplatform usage and security
 
-`encrypted-datastore-kmp` is an unreleased, independent artifact. Legacy `encrypted-datastore`, Preferences, and security-crypto modules retain their existing APIs and formats. The new module targets Android (minSdk 24, compileSdk 37), JVM (toolchain/bytecode 21), iOS ARM64, iOS ARM64 simulator, and macOS ARM64. Browser storage, other native targets, and Swift package distribution are not included.
+`encrypted-datastore-kmp` is an independent artifact, first published in `1.3.0-0.11`. Legacy `encrypted-datastore`, Preferences, and security-crypto modules retain their existing APIs and formats. The new module targets Android (minSdk 24, compileSdk 37), JVM (toolchain/bytecode 21), iOS ARM64, iOS ARM64 simulator, and macOS ARM64. Browser storage, other native targets, and Swift package distribution are not included.
 
 ## Shared typed and Preferences storage
 
