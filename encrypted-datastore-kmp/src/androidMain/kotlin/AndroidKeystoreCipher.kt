@@ -18,7 +18,14 @@ import javax.crypto.SecretKeyFactory
 private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 private val keyCreationMutex = Mutex()
 
-/** Optional Android 9+ protections for a newly provisioned Keystore key. */
+/**
+ * Optional Android 9+ protections for a newly provisioned Keystore key.
+ *
+ * With [requireUnlockedDevice], API 28–30 still allow symmetric encryption while locked.
+ * On API 31–34, removing the secure screen lock can delete the key and prevent recovery of
+ * existing ciphertext. See
+ * [Android's API notes](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder#setUnlockedDeviceRequired(boolean)).
+ */
 public class AndroidKeystoreKeyOptions(
     public val requireStrongBox: Boolean = false,
     public val requireUnlockedDevice: Boolean = false,

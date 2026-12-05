@@ -180,11 +180,11 @@ val Context.dataStore by encryptedDataStore(
 
 ### Migrating from `encrypted-datastore` to `security-crypto-datastore`
 
-Change the dependency in build script:
+Add the new dependency and keep `encrypted-datastore` while the application uses it for fallback decryption.
 
 ```diff
  dependencies {
--    implementation("com.dayanruben:encrypted-datastore:...")
+     implementation("com.dayanruben:encrypted-datastore:...")
 +    implementation("com.dayanruben:security-crypto-datastore:...")
  }
 ```
