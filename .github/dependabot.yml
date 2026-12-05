@@ -1,0 +1,75 @@
+# Dependabot version updates for this fork: Gradle (catalog, buildSrc, settings
+# plugins, wrapper), GitHub Actions and the dev container.
+# Security updates and alerts are enabled in the repository settings.
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # Gradle: gradle/libs.versions.toml, buildSrc, settings plugins and the Gradle wrapper.
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    cooldown:
+      default-days: 3
+    groups:
+      # Kotlin Gradle plugin and the compiler plugins that share the "kotlin" version.
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin:*"
+          - "org.jetbrains.kotlin.plugin.*"
+      cryptography:
+        patterns:
+          - "dev.whyoleg.cryptography*"
+      androidx-datastore:
+        patterns:
+          - "androidx.datastore:*"
+      sample-dependencies:
+        patterns:
+          - "androidx.activity:*"
+          - "androidx.core:*"
+          - "androidx.compose*"
+          - "androidx.lifecycle:*"
+          - "org.jetbrains.kotlinx:kotlinx-serialization*"
+      test-dependencies:
+        patterns:
+          - "androidx.test*"
+          - "org.junit*"
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+          - "com.squareup.okio:okio-fakefilesystem"
+
+  # GitHub Actions used in .github/workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Dev container image and features in .devcontainer/devcontainer.json.
+  - package-ecosystem: "devcontainers"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "build"
