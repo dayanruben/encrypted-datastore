@@ -2,7 +2,7 @@
 
 gradle = "9.9.3"
 target-sdk = "36"
-compile-sdk = "37"
+compile-sdk = "37.1"
 min-sdk = "24"
 jvm-toolchain = "21"
 

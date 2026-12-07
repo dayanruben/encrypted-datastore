@@ -10,10 +10,10 @@ val libsCatalog = extensions.getByType(VersionCatalogsExtension::class.java).nam
 
 android {
     namespace = "com.example.sample"
-    // Compose BOM 2026.12 (Compose 1.13) requires compileSdk 37.1. Library modules stay on 37.
+    val sdk = androidCompileSdk()
     compileSdk {
-        version = release(libs.versions.compile.sdk.get().toInt()) {
-            minorApiLevel = 1
+        version = release(sdk.major) {
+            minorApiLevel = sdk.minor
         }
     }
 

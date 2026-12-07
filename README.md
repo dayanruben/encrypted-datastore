@@ -83,7 +83,7 @@ dependencies {
 }
 ```
 
-> **Android requirements:** minSdk 24; compileSdk 37 or newer.
+> **Android requirements:** minSdk 24; compileSdk 37.1 or newer.
 
 > **Dependencies:**
 > - `security-crypto` [1.1.0](https://developer.android.com/jetpack/androidx/releases/security#1.1.0)
