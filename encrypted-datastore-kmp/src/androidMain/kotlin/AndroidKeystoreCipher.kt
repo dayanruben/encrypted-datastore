@@ -17,6 +17,7 @@ import javax.crypto.SecretKeyFactory
 
 private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 private val keyCreationMutex = Mutex()
+private val keystoreOperationMutex = Mutex()
 
 /**
  * Optional Android 9+ protections for a newly provisioned Keystore key.
@@ -80,7 +81,7 @@ public suspend fun createAndroidKeystoreCipher(
                 }
                 try {
                     generator.init(spec.build())
-                    JcaDataStoreCipher(generator.generateKey())
+                    SerializingRetryingCipher(JcaDataStoreCipher(generator.generateKey()), mutex = keystoreOperationMutex)
                 } catch (e: StrongBoxUnavailableException) {
                     val failure = KeyStorageException("StrongBox is not available on this device", cause = e)
                     try {
@@ -122,7 +123,7 @@ public suspend fun openAndroidKeystoreCipher(alias: String): DataStoreCipher {
                 ) {
                     throw KeyStorageException("DataStore key does not meet AES-256-GCM requirements")
                 }
-                JcaDataStoreCipher(key)
+                SerializingRetryingCipher(JcaDataStoreCipher(key), mutex = keystoreOperationMutex)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: KeyStorageException) {

@@ -114,6 +114,29 @@ class AndroidKeystoreCipherTest {
     }
 
     @Test
+    fun concurrentEncryptAndDecryptAcrossMultipleAliasesSucceeds() = runTest {
+        val aliasA = "encrypted-datastore-test-${UUID.randomUUID()}"
+        val aliasB = "encrypted-datastore-test-${UUID.randomUUID()}"
+        try {
+            val cipherA = createAndroidKeystoreCipher(aliasA)
+            val cipherB = createAndroidKeystoreCipher(aliasB)
+            val ciphers = listOf(cipherA, openAndroidKeystoreCipher(aliasA), cipherB, openAndroidKeystoreCipher(aliasB))
+            (0 until 40).map { index ->
+                async(Dispatchers.Default) {
+                    val cipher = ciphers[index % ciphers.size]
+                    val plaintext = "payload-$index".encodeToByteArray()
+                    val associatedData = byteArrayOf(index.toByte())
+                    val ciphertext = cipher.encrypt(plaintext, associatedData)
+                    assertContentEquals(plaintext, cipher.decrypt(ciphertext, associatedData))
+                }
+            }.awaitAll()
+        } finally {
+            keyStore().deleteEntry(aliasA)
+            keyStore().deleteEntry(aliasB)
+        }
+    }
+
+    @Test
     fun defaultOptionsEqualExplicitDefaults() {
         assertEquals(AndroidKeystoreKeyOptions(), AndroidKeystoreKeyOptions(requireStrongBox = false, requireUnlockedDevice = false))
     }
