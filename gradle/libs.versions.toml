@@ -2,7 +2,7 @@
 
 gradle = "9.9.3"
 target-sdk = "36"
-compile-sdk = "37"
+compile-sdk = "37.1"
 min-sdk = "24"
 jvm-toolchain = "21"
 
@@ -26,7 +26,7 @@ coroutines = "1.11.0"
 core = "1.19.1"
 lifecycle = "2.11.0"
 activity = "1.13.0"
-compose-bom = "2026.09.00"
+compose-bom = "2026.12.00"
 kotlinx-serialization = "1.13.0"
 
 [libraries]

@@ -10,7 +10,12 @@ val libsCatalog = extensions.getByType(VersionCatalogsExtension::class.java).nam
 
 android {
     namespace = "com.example.sample"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    val sdk = androidCompileSdk()
+    compileSdk {
+        version = release(sdk.major) {
+            minorApiLevel = sdk.minor
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.sample"

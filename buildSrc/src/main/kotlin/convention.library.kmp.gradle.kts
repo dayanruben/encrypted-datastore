@@ -14,7 +14,12 @@ extensions.configure<KotlinMultiplatformExtension>("kotlin") {
     jvm()
     android {
         namespace = project.defaultKmpAndroidNamespace()
-        compileSdk = project.catalogVersion("compile-sdk").toInt()
+        val sdk = project.androidCompileSdk()
+        compileSdk {
+            version = release(sdk.major) {
+                minorApiLevel = sdk.minor
+            }
+        }
         minSdk = project.catalogVersion("min-sdk").toInt()
         withHostTestBuilder {}
 
